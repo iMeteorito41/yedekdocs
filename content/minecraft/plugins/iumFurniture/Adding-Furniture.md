@@ -1,3 +1,7 @@
+{% hint style="success" %}
+The primary purpose of MapPublisher is to prevent the main server from becoming overloaded. This ensures that you will not encounter any TPS issues on the main server when creating realms. For this reason, you will need two separate servers. One will be your main server, and the other will be the server that creates and transmits the Realms world in real time.<br>
+{% endhint %}
+
 # Adding Furniture
 
 ## ItemsAdder

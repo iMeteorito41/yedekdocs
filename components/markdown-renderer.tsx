@@ -11,6 +11,61 @@ interface MarkdownRendererProps {
   content: string
 }
 
+// GitBook tarzı hint bloklarını HTML'ye dönüştür
+const processGitBookHints = (content: string): string => {
+  // {% hint style="type" %} ... {% endhint %} formatını işle
+  const hintRegex = /\{%\s*hint\s+style="(success|warning|info|danger)"\s*%\}([\s\S]*?)\{%\s*endhint\s*%\}/gi
+
+  return content.replace(hintRegex, (match, type, innerContent) => {
+    const trimmedContent = innerContent.trim()
+
+    const hintConfig: Record<string, { icon: string; borderColor: string; bgColor: string; iconColor: string; textColor: string; strokeColor: string }> = {
+      success: {
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;min-width:20px;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        borderColor: 'border-l-emerald-500',
+        bgColor: 'bg-emerald-500/10',
+        iconColor: 'text-emerald-500',
+        textColor: 'text-emerald-100',
+        strokeColor: '#10b981'
+      },
+      warning: {
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;min-width:20px;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+        borderColor: 'border-l-amber-500',
+        bgColor: 'bg-amber-500/10',
+        iconColor: 'text-amber-500',
+        textColor: 'text-amber-100',
+        strokeColor: '#f59e0b'
+      },
+      info: {
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;min-width:20px;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+        borderColor: 'border-l-blue-500',
+        bgColor: 'bg-blue-500/10',
+        iconColor: 'text-blue-400',
+        textColor: 'text-blue-100',
+        strokeColor: '#3b82f6'
+      },
+      danger: {
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;min-width:20px;" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
+        borderColor: 'border-l-red-500',
+        bgColor: 'bg-red-500/10',
+        iconColor: 'text-red-500',
+        textColor: 'text-red-100',
+        strokeColor: '#ef4444'
+      }
+    }
+
+    const config = hintConfig[type.toLowerCase()] || hintConfig.info
+
+    // SVG'ye stroke rengini ekle
+    const iconWithColor = config.icon.replace('fill="none"', `fill="none" stroke="${config.strokeColor}"`)
+
+    return `<div class="gitbook-hint ${config.bgColor} ${config.borderColor} border-l-4 rounded-lg my-4 p-4 flex items-start gap-3">
+      <span class="hint-icon-wrapper flex-shrink-0 mt-0.5">${iconWithColor}</span>
+      <div class="hint-content ${config.textColor} text-sm leading-relaxed flex-1">${trimmedContent}</div>
+    </div>`
+  })
+}
+
 const childrenToString = (children: any): string => {
   if (typeof children === "string") return children
   if (Array.isArray(children)) return children.map(childrenToString).join("")
@@ -221,7 +276,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           ),
         }}
       >
-        {content}
+        {processGitBookHints(content)}
       </ReactMarkdown>
     </div>
   )
